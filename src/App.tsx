@@ -4,6 +4,7 @@ import { AuthProvider, useAuth } from './context/AuthContext';
 import { POSProvider, usePOS } from './context/POSContext';
 import { ShiftProvider, useShift } from './context/ShiftContext';
 import { ToastProvider } from './context/ToastContext';
+import { LanguageProvider, useLanguage } from './context/LanguageContext';
 
 // Components
 import { Header } from './components/common/Header';
@@ -11,6 +12,7 @@ import { Sidebar } from './components/common/Sidebar';
 import { ReceiptModal } from './components/common/ReceiptModal';
 import { ShiftModal } from './components/common/ShiftModal';
 import { OfflineBanner } from './components/common/OfflineBanner';
+import { OwnerMonitorView } from './components/owner/OwnerMonitorView';
 
 // Views
 import { POSView } from './components/pos/POSView';
@@ -44,6 +46,7 @@ import { kitchenAutoPrintService } from './services/kitchenAutoPrintService';
 const MainLayout: React.FC = () => {
   const { currentUser, isAuthenticated } = useAuth();
   const { profile } = useBrand();
+  const { lang } = useLanguage();
   const {
     lastCompletedOrder,
     isReceiptModalOpen,
@@ -57,6 +60,7 @@ const MainLayout: React.FC = () => {
   const [showWizard, setShowWizard] = useState<boolean>(() => !profile?.setupCompleted);
   const [activeTab, setActiveTab] = useState<string>(() => {
     if (currentUser?.role === 'kitchen') return 'kitchen';
+    if (currentUser?.role === 'owner') return 'owner_monitor';
     return 'pos';
   });
 
@@ -83,14 +87,19 @@ const MainLayout: React.FC = () => {
 
   // If user role switches and current tab is not allowed, route to suitable tab
   useEffect(() => {
-    if (currentUser?.role === 'kitchen' && activeTab !== 'kitchen' && activeTab !== 'orders') {
+    const role = currentUser?.role;
+    if (!role) return;
+    if (role === 'kitchen' && activeTab !== 'kitchen' && activeTab !== 'orders') {
       setActiveTab('kitchen');
     } else if (
-      currentUser?.role === 'cashier' &&
+      role === 'cashier' &&
       !['pos', 'kitchen', 'orders', 'tables', 'customers', 'shifts', 'backup', 'printer_guide'].includes(activeTab)
     ) {
       setActiveTab('pos');
-    } else if (currentUser?.role !== 'admin' && activeTab === 'printer_diagnostics') {
+    } else if (
+      !['super_admin', 'owner', 'admin'].includes(role) &&
+      ['printer_diagnostics', 'owner_monitor', 'users', 'branches', 'settings', 'audit'].includes(activeTab)
+    ) {
       setActiveTab('pos');
     }
   }, [currentUser?.role, activeTab]);
@@ -150,7 +159,10 @@ const MainLayout: React.FC = () => {
   }
 
   return (
-    <div className="h-screen bg-[#F8F5F0] text-[#231610] flex flex-col font-sans select-none antialiased overflow-hidden" dir="rtl">
+    <div
+      className="h-screen basha-light-workspace bg-[#F8F5F0] text-[#231610] flex flex-col font-sans select-none antialiased overflow-hidden"
+      dir={lang === 'ar' ? 'rtl' : 'ltr'}
+    >
       {/* Offline Mode Banner */}
       <OfflineBanner />
 
@@ -185,6 +197,7 @@ const MainLayout: React.FC = () => {
           {activeTab === 'dashboard' && (
             <DashboardView onNavigateToTab={(tab) => setActiveTab(tab)} />
           )}
+          {activeTab === 'owner_monitor' && <OwnerMonitorView />}
           {activeTab === 'offers' && <OffersManagementView />}
           {activeTab === 'products' && <ProductsView />}
           {activeTab === 'categories' && <CategoriesView />}
@@ -283,17 +296,19 @@ const MainLayout: React.FC = () => {
 export default function App() {
   return (
     <ErrorBoundary>
-      <ToastProvider>
-        <BrandProvider>
-          <AuthProvider>
-            <POSProvider>
-              <ShiftProvider>
-                <MainLayout />
-              </ShiftProvider>
-            </POSProvider>
-          </AuthProvider>
-        </BrandProvider>
-      </ToastProvider>
+      <LanguageProvider>
+        <ToastProvider>
+          <BrandProvider>
+            <AuthProvider>
+              <POSProvider>
+                <ShiftProvider>
+                  <MainLayout />
+                </ShiftProvider>
+              </POSProvider>
+            </AuthProvider>
+          </BrandProvider>
+        </ToastProvider>
+      </LanguageProvider>
     </ErrorBoundary>
   );
 }

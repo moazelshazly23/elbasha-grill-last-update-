@@ -193,8 +193,8 @@ export const initialProfile: RestaurantProfile = {
   receiptSettings: defaultReceiptSettings,
   primaryColor: '#8B1E1E',
   accentColor: '#B8860B',
-  darkColor: '#231610',
-  bgColor: '#F8F5F0',
+  darkColor: '#5E1111',
+  bgColor: '#FFFFFF',
   setupCompleted: true,
   printingMode: 'escpos_raw',
   receiptPrinterName: 'Rongta RP350 (Cashier - USB)',
@@ -220,13 +220,13 @@ export const initialProfile: RestaurantProfile = {
   directPrintingEnabled: true,
   posFullscreenMode: false,
   singleInstanceLock: true,
-  appVersion: '1.0.0',
-  buildNumber: '2026.03.WIN64',
+  appVersion: '2.0.0',
+  buildNumber: '2026.11.ECOSYSTEM',
   dataStoragePath: '%LOCALAPPDATA%\\MosawyatAlBashaPOS\\data',
   licenseStatus: 'commercial',
   licenseKey: 'COMMERCIAL-POS-PRODUCTION',
   cloudSyncEnabled: true,
-  cloudSyncEndpoint: 'https://sync.basha-pos.local/v1',
+  cloudSyncEndpoint: '/api/v1',
   lastCloudSyncAt: new Date().toISOString(),
   kitchenQueuePriority: 'cancellations_and_mods_first',
   kitchenGroupOrderTickets: true,
@@ -244,8 +244,20 @@ export const initialBranches: Branch[] = [
   },
 ];
 
-// Single real admin account required to operate the system
+// Production accounts matching Central Cloud Backend RBAC
 export const initialUsers: User[] = [
+  {
+    id: 'user-owner',
+    name: 'صاحب المطعم (Owner)',
+    username: 'owner',
+    pin: '9999',
+    password: 'owner123',
+    role: 'owner',
+    branchId: 'branch-1',
+    active: true,
+    createdAt: new Date().toISOString(),
+    permissions: ['all'],
+  },
   {
     id: 'user-admin',
     name: 'المدير العام',
@@ -257,6 +269,18 @@ export const initialUsers: User[] = [
     active: true,
     createdAt: new Date().toISOString(),
     permissions: ['all'],
+  },
+  {
+    id: 'user-cashier',
+    name: 'كاشير الصالة',
+    username: 'cashier',
+    pin: '1111',
+    password: 'cashier123',
+    role: 'cashier',
+    branchId: 'branch-1',
+    active: true,
+    createdAt: new Date().toISOString(),
+    permissions: ['orders:create', 'orders:read', 'shifts:manage', 'expenses:write'],
   },
 ];
 

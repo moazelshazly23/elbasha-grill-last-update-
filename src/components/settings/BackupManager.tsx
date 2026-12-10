@@ -421,12 +421,18 @@ export const BackupManager: React.FC = () => {
         ? driveConfig.folderUrl
         : 'https://drive.google.com/drive/my-drive';
 
-      window.open(targetDriveUrl, '_blank', 'noopener,noreferrer');
+      const link = document.createElement('a');
+      link.href = targetDriveUrl;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
 
       setLastActionMessage(
-        `✓ تم تنزيل ملف النسخة (${filename}) وتم فتح مجلد Google Drive الخاص بك تلقائياً. اسحب الملف للمجلد ليتم حفظه بأمان.`
+        `✓ تم تنزيل ملف النسخة (${filename}) وتجهيز رابط مجلد Google Drive الخاص بك.`
       );
-      showToast('تم تنزيل النسخة وفتح مجلد درايف الخاص بك لرفعها فوراً!', 'success');
+      showToast('تم تنزيل النسخة وتجهيز رابط درايف!', 'success');
     } catch (err: any) {
       showToast('حدث خطأ أثناء تجهيز النسخة لـ Google Drive', 'error');
     } finally {
@@ -840,20 +846,20 @@ export const BackupManager: React.FC = () => {
             </button>
 
             <div className="grid grid-cols-2 gap-2">
-              <button
-                type="button"
-                onClick={() => {
-                  const target = driveConfig.folderUrl && driveConfig.folderUrl.trim() !== ''
+              <a
+                href={
+                  driveConfig.folderUrl && driveConfig.folderUrl.trim() !== ''
                     ? driveConfig.folderUrl
-                    : 'https://drive.google.com/drive/my-drive';
-                  window.open(target, '_blank', 'noopener,noreferrer');
-                }}
+                    : 'https://drive.google.com/drive/my-drive'
+                }
+                target="_blank"
+                rel="noopener noreferrer"
                 className="py-2 px-2.5 rounded-xl border border-blue-300 bg-white hover:bg-blue-50 text-blue-800 text-[11px] font-bold transition-all flex items-center justify-center gap-1 cursor-pointer"
                 title="فتح مجلد درايف الخاص بالأدمن"
               >
                 <ExternalLink className="w-3.5 h-3.5" />
                 <span>فتح مجلد Drive</span>
-              </button>
+              </a>
 
               <button
                 type="button"

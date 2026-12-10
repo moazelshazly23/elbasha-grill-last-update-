@@ -17,6 +17,7 @@
 import { posDb } from './db';
 import { printKitchenOrderDetailed } from '../utils/thermalPrinter';
 import { windowsBridge } from './windowsBridge';
+import { apiClient } from './apiClient';
 import { Order, RestaurantProfile } from '../types';
 
 export interface KitchenAutoPrintStatus {
@@ -285,6 +286,28 @@ class KitchenAutoPrintService {
             'PRINTER',
             `✓ تمت طباعة بون المطبخ للطلب ${order.orderNumber} بنجاح`
           );
+
+          if (apiClient.getAccessToken() && typeof navigator !== 'undefined' && navigator.onLine) {
+            apiClient.pushPrinterLog({
+              job: {
+                id: `pjob-${order.id}-${Date.now()}`,
+                orderId: order.id,
+                orderNumber: order.orderNumber,
+                target: 'kitchen_80mm',
+                printerName: profile.kitchenPrinterName || 'Rongta RP350 (Kitchen - LAN)',
+                status: 'printed',
+                copies: 1,
+                isReprint: false,
+                completedAt: new Date().toISOString(),
+              },
+              log: {
+                orderId: order.id,
+                orderNumber: order.orderNumber,
+                event: 'printed',
+                details: `تمت طباعة بون المطبخ للطلب ${order.orderNumber}`,
+              },
+            }).catch(() => {});
+          }
         } else {
           // Record failure on order
           posDb.updateOrderKitchenPrintStatus(order.id, 'failed', errorMessage);
@@ -296,6 +319,28 @@ class KitchenAutoPrintService {
             'PRINTER',
             `✕ فشلت طباعة بون المطبخ للطلب ${order.orderNumber}: ${errorMessage}`
           );
+
+          if (apiClient.getAccessToken() && typeof navigator !== 'undefined' && navigator.onLine) {
+            apiClient.pushPrinterLog({
+              job: {
+                id: `pjob-${order.id}-${Date.now()}`,
+                orderId: order.id,
+                orderNumber: order.orderNumber,
+                target: 'kitchen_80mm',
+                printerName: profile.kitchenPrinterName || 'Rongta RP350 (Kitchen - LAN)',
+                status: 'failed',
+                copies: 1,
+                isReprint: false,
+                errorMessage,
+              },
+              log: {
+                orderId: order.id,
+                orderNumber: order.orderNumber,
+                event: 'failed',
+                details: `فشلت طباعة المطبخ للطلب ${order.orderNumber}: ${errorMessage}`,
+              },
+            }).catch(() => {});
+          }
         }
 
         // Shift processed order from queue

@@ -33,6 +33,7 @@ import { useBrand } from '../../context/BrandContext';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
 import { ConfirmModal } from '../common/ConfirmModal';
+import { apiClient } from '../../services/apiClient';
 
 export interface InventoryRowItem {
   id: string;
@@ -141,14 +142,15 @@ export const InventoryView: React.FC = () => {
   const [scopeTab, setScopeTab] = useState<'all' | 'ingredients' | 'products' | 'archived'>('all');
 
   // Permissions
+  const isTopAdmin = ['super_admin', 'owner', 'admin'].includes(currentUser?.role || '');
   const canEdit =
-    currentUser?.role === 'admin' ||
+    isTopAdmin ||
     currentUser?.role === 'manager' ||
     hasPermission('inventory_edit') ||
     hasPermission('inventory');
-  const canDelete = currentUser?.role === 'admin' || hasPermission('inventory_delete');
+  const canDelete = isTopAdmin || hasPermission('inventory_delete');
   const canAdjust =
-    currentUser?.role === 'admin' ||
+    isTopAdmin ||
     currentUser?.role === 'manager' ||
     hasPermission('inventory_adjust') ||
     hasPermission('inventory');
@@ -585,6 +587,15 @@ export const InventoryView: React.FC = () => {
         currentUser?.id || 'admin',
         currentUser?.name || 'المدير'
       );
+      if (apiClient.getAccessToken() && navigator.onLine) {
+        apiClient.adjustInventory({
+          ingredientId: selectedItem.rawIngredient.id,
+          quantityDelta: delta,
+          movementType:
+            adjustType === 'waste' ? 'wastage' : adjustType === 'add' ? 'purchase_in' : 'adjustment',
+          notes: adjustReason || 'تسوية يدوية من شاشة المخزون',
+        });
+      }
     } else if (selectedItem.itemType === 'product' && selectedItem.rawProduct) {
       posDb.adjustProductStock(
         selectedItem.rawProduct.id,

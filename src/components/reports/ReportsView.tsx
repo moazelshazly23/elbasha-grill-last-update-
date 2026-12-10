@@ -23,6 +23,7 @@ import {
   Mail,
   Clock,
   Flame,
+  AlertTriangle,
 } from 'lucide-react';
 import { Order, Product, Expense, SpecialOffer, OfferSaleRecord } from '../../types';
 import { posDb } from '../../services/db';
@@ -144,6 +145,8 @@ export const ReportsView: React.FC = () => {
   );
 
   // Financial aggregates on active orders (subtracting refunded amounts)
+  const grossSales = activeOrders.reduce((acc, o) => acc + (o.subtotal || o.total || 0), 0);
+  const totalDiscounts = activeOrders.reduce((acc, o) => acc + (o.discountAmount || 0), 0);
   const totalRevenue = activeOrders.reduce(
     (acc, o) => acc + Math.max(0, o.total - (o.refundedAmount || 0)),
     0
@@ -155,17 +158,49 @@ export const ReportsView: React.FC = () => {
   const averageTicket =
     activeOrders.length > 0 ? (totalRevenue / activeOrders.length).toFixed(2) : '0';
 
-  // Cost & Profit estimate (for non-cancelled, non-fully-refunded orders)
+  // Cost, Expenses & Profit estimate (for non-cancelled, non-fully-refunded orders)
+  let missingCostItemsCount = 0;
   const totalCostEstimate = activeOrders.reduce((acc, o) => {
     if (o.status === 'refunded' && (o.refundedAmount || 0) >= o.total) return acc;
-    const orderCost = o.items.reduce(
-      (itemAcc, item) => itemAcc + (item.costPrice || 0) * item.quantity,
-      0
-    );
+    const orderCost = o.items.reduce((itemAcc, item) => {
+      const unitCost = item.costPrice || products.find((p) => p.id === item.productId)?.costPrice || 0;
+      if (unitCost <= 0) {
+        missingCostItemsCount += 1;
+      }
+      return itemAcc + unitCost * item.quantity;
+    }, 0);
     return acc + orderCost;
   }, 0);
 
-  const grossProfitEstimate = totalSubtotal - totalCostEstimate;
+  const periodExpenses = useMemo(() => {
+    const now = new Date();
+    const fmt = (d: Date) =>
+      `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    const todayStr = fmt(now);
+    const yDate = new Date();
+    yDate.setDate(yDate.getDate() - 1);
+    const yStr = fmt(yDate);
+    const last7 = new Date();
+    last7.setDate(last7.getDate() - 6);
+    last7.setHours(0, 0, 0, 0);
+
+    return expenses
+      .filter((ex) => {
+        const dt = new Date(ex.date || ex.createdAt);
+        if (selectedPeriod === 'all') return true;
+        if (selectedPeriod === 'today') return fmt(dt) === todayStr;
+        if (selectedPeriod === 'yesterday') return fmt(dt) === yStr;
+        if (selectedPeriod === 'last7') return dt.getTime() >= last7.getTime();
+        if (selectedPeriod === 'thisMonth') {
+          return dt.getFullYear() === now.getFullYear() && dt.getMonth() === now.getMonth();
+        }
+        return true;
+      })
+      .reduce((sum, ex) => sum + (ex.amount || 0), 0);
+  }, [expenses, selectedPeriod]);
+
+  const grossProfitEstimate = totalRevenue - totalCostEstimate;
+  const estimatedNetProfit = grossProfitEstimate - periodExpenses;
 
   // Breakdown by Type
   const dineInCount = activeOrders.filter((o) => o.type === 'dine_in').length;
@@ -544,46 +579,61 @@ export const ReportsView: React.FC = () => {
           </div>
         </div>
 
-        {/* KPI Cards */}
+        {/* Incomplete Cost Warning Banner */}
+        {missingCostItemsCount > 0 && (
+          <div className="p-3.5 rounded-2xl bg-amber-50 border border-amber-300 text-amber-950 flex items-center gap-3">
+            <AlertTriangle className="w-5 h-5 text-amber-600 shrink-0" />
+            <div className="text-xs">
+              <div className="font-black text-amber-950">
+                تنبيه دقة التكلفة (Incomplete Cost Data) — يوجد {missingCostItemsCount} بند مباع بدون تكلفة وصفة محددة
+              </div>
+              <div className="text-[11px] text-amber-800 mt-0.5">
+                قد يكون صافي الربح التقديري أعلى من الواقع لحين استكمال تكلفة المواد الخام/الوصفات لجميع الأصناف.
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Financial Accuracy KPI Grid */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
           <div className="bg-white p-4 rounded-2xl border border-[#E8DFD5] shadow-xs">
-            <span className="text-xs text-[#7A6455] font-semibold">صافي المبيعات المحققة</span>
-            <div className="text-2xl font-black text-[#8B1E1E] tabular-nums mt-1">
+            <span className="text-xs text-[#7A6455] font-semibold">إجمالي المبيعات (Gross Sales)</span>
+            <div className="text-xl font-black text-[#231610] tabular-nums mt-1">
+              {grossSales.toLocaleString('ar-EG', { minimumFractionDigits: 2 })} {profile.currency}
+            </div>
+            <span className="text-[10px] text-amber-500 mt-1 block font-bold">
+              الخصومات الممنوحة: -{totalDiscounts.toLocaleString('ar-EG', { minimumFractionDigits: 2 })} {profile.currency}
+            </span>
+          </div>
+
+          <div className="bg-white p-4 rounded-2xl border border-[#E8DFD5] shadow-xs">
+            <span className="text-xs text-[#7A6455] font-semibold">صافي المبيعات (Net Sales)</span>
+            <div className="text-xl font-black text-[#8B1E1E] tabular-nums mt-1">
               {totalRevenue.toLocaleString('ar-EG', { minimumFractionDigits: 2 })} {profile.currency}
             </div>
-            <span className="text-[10px] text-gray-500 mt-1 block">صافي الإيراد (بدون ضرائب إضافية)</span>
+            <span className="text-[10px] text-gray-500 mt-1 block">
+              المرتجعات: {totalRefundedAmount.toFixed(2)} {profile.currency} • ({cancelledCount} ملغي مستبعد)
+            </span>
           </div>
 
           <div className="bg-white p-4 rounded-2xl border border-[#E8DFD5] shadow-xs">
-            <span className="text-xs text-[#7A6455] font-semibold">تقدير هامش الربح الإجمالي</span>
-            <div className="text-2xl font-black text-emerald-700 tabular-nums mt-1">
-              +{grossProfitEstimate.toLocaleString('ar-EG', { minimumFractionDigits: 2 })}{' '}
-              {profile.currency}
+            <span className="text-xs text-[#7A6455] font-semibold">التكلفة والمصروفات (COGS + Expenses)</span>
+            <div className="text-xl font-black text-[#B8860B] tabular-nums mt-1">
+              {(totalCostEstimate + periodExpenses).toLocaleString('ar-EG', { minimumFractionDigits: 2 })} {profile.currency}
+            </div>
+            <span className="text-[10px] text-gray-500 mt-1 block">
+              خامات (COGS): {totalCostEstimate.toFixed(0)} | مصروفات: {periodExpenses.toFixed(0)} {profile.currency}
+            </span>
+          </div>
+
+          <div className="bg-white p-4 rounded-2xl border border-[#E8DFD5] shadow-xs">
+            <span className="text-xs text-[#7A6455] font-semibold">صافي الربح التقديري (Estimated Net Profit)</span>
+            <div className={`text-xl font-black tabular-nums mt-1 ${estimatedNetProfit >= 0 ? 'text-emerald-700' : 'text-red-600'}`}>
+              {estimatedNetProfit >= 0 ? '+' : ''}
+              {estimatedNetProfit.toLocaleString('ar-EG', { minimumFractionDigits: 2 })} {profile.currency}
             </div>
             <span className="text-[10px] text-emerald-800 mt-1 block font-bold">
-              بعد خصم تكلفة المواد الخام
-            </span>
-          </div>
-
-          <div className="bg-white p-4 rounded-2xl border border-[#E8DFD5] shadow-xs">
-            <span className="text-xs text-[#7A6455] font-semibold">عدد الفواتير النشطة</span>
-            <div className="text-2xl font-black text-[#231610] tabular-nums mt-1">
-              {activeOrders.length} طلب
-            </div>
-            <span className="text-[10px] text-gray-500 mt-1 block">
-              متوسط الفاتورة: {averageTicket} {profile.currency}
-            </span>
-          </div>
-
-          <div className="bg-white p-4 rounded-2xl border border-[#E8DFD5] shadow-xs">
-            <span className="text-xs text-[#7A6455] font-semibold">
-              المرتجعات والطلبات الملغية
-            </span>
-            <div className="text-2xl font-black text-[#B8860B] tabular-nums mt-1">
-              {totalRefundedAmount.toFixed(2)} {profile.currency}
-            </div>
-            <span className="text-[10px] text-gray-500 mt-1 block">
-              الطلبات الملغية المستبعدة: {cancelledCount} طلب
+              الربح الإجمالي (Gross Profit): {grossProfitEstimate.toFixed(2)} {profile.currency} • ({activeOrders.length} طلب)
             </span>
           </div>
         </div>

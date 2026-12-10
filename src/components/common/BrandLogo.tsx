@@ -107,36 +107,34 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
   if (variant === 'compact') {
     return (
       <div className={`flex items-center gap-2.5 select-none ${className}`}>
-        {/* Emblem */}
         <svg viewBox="0 0 100 115" className="w-10 h-10 shrink-0" fill="none" xmlns="http://www.w3.org/2000/svg">
           <path
             d="M50 4 C50 4, 38 14, 35 24 C30 26, 24 30, 24 40 L24 95 L34 95 L34 48 C34 40, 40 32, 50 25 C60 32, 66 40, 66 48 L66 95 L76 95 L76 40 C76 30, 70 26, 65 24 C62 14, 50 4, 50 4 Z"
             fill="#8B1E1E"
-            stroke="#681212"
-            strokeWidth="1.5"
+            stroke="#5E1111"
+            strokeWidth="2"
           />
-          <rect x="26" y="44" width="7" height="48" fill="#3F532B" rx="1" />
-          <polygon points="29.5,48 32,53 29.5,58 27,53" fill="#D7C3A5" />
-          <polygon points="29.5,63 32,68 29.5,73 27,68" fill="#8B1E1E" />
-          <rect x="67" y="44" width="7" height="48" fill="#3F532B" rx="1" />
-          <polygon points="70.5,48 73,53 70.5,58 68,53" fill="#D7C3A5" />
-          <polygon points="70.5,63 73,68 70.5,73 68,68" fill="#8B1E1E" />
-          
-          <path d="M50 18 C52 24, 58 28, 55 35 C53 38, 48 37, 49 42 C44 38, 44 32, 47 28 C48 24, 49 20, 50 18 Z" fill="#E64A19" />
-          <rect x="49" y="40" width="2" height="50" fill="#3F532B" />
+          <rect x="26" y="44" width="7" height="48" fill="#5E1111" rx="1" />
+          <polygon points="29.5,48 32,53 29.5,58 27,53" fill="#FFF8EF" />
+          <polygon points="29.5,63 32,68 29.5,73 27,68" fill="#B8860B" />
+          <rect x="67" y="44" width="7" height="48" fill="#5E1111" rx="1" />
+          <polygon points="70.5,48 73,53 70.5,58 68,53" fill="#FFF8EF" />
+          <polygon points="70.5,63 73,68 70.5,73 68,68" fill="#B8860B" />
+          <path d="M50 18 C52 24, 58 28, 55 35 C53 38, 48 37, 49 42 C44 38, 44 32, 47 28 C48 24, 49 20, 50 18 Z" fill="#D9381E" />
+          <rect x="49" y="40" width="2" height="50" fill="#5E1111" />
           <path d="M43 45 C43 42, 57 42, 57 45 C57 48, 43 48, 43 45 Z" fill="#D2B48C" />
-          <path d="M42 51 C42 48, 58 48, 58 51 C58 54, 42 54, 42 51 Z" fill="#CDB087" />
+          <path d="M42 51 C42 48, 58 48, 58 51 C58 54, 42 54, 42 51 Z" fill="#C49A6C" />
           <path d="M43 57 C43 54, 57 54, 57 57 C57 60, 43 60, 43 57 Z" fill="#D2B48C" />
-          <polygon points="50,86 56,92 50,98 44,92" fill="#8B1E1E" stroke="#B8860B" strokeWidth="1" />
+          <polygon points="50,86 56,92 50,98 44,92" fill="#8B1E1E" stroke="#B8860B" strokeWidth="1.2" />
         </svg>
 
         <div className="flex flex-col">
           <div className="flex items-center gap-1.5">
-            <span className="font-extrabold text-lg leading-tight tracking-tight text-[#1E140F]">
+            <span className="font-extrabold text-base leading-tight tracking-tight text-[#231610]">
               {customName || 'مشويات الباشا'}
             </span>
           </div>
-          <span className="text-[10px] font-semibold text-[#8B1E1E] tracking-widest uppercase">
+          <span className="text-[10px] font-bold text-[#8B1E1E] tracking-widest uppercase">
             EL BASHA GRILL
           </span>
         </div>
@@ -284,43 +282,38 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
 
         {/* --- Main 3D Calligraphy: Master Brand Wordmark --- */}
         <g filter="url(#subtleDrop)">
-          {/* Shadow layer */}
           <text
             x="150"
             y="245"
             textAnchor="middle"
-            fill="#140D0A"
+            fill="#231610"
             fontSize={mainFontSize}
             fontWeight="900"
-            fontFamily="'Cairo', 'Amiri', 'Traditional Arabic', serif"
+            fontFamily="'Cairo', 'Plus Jakarta Sans', serif"
             letterSpacing="-0.5"
           >
             {primaryTitle}
           </text>
           
-          {/* Golden Diamond Dots for Arabic Calligraphy (specifically positioned for الباشا) */}
           {isBashaBrand && (
             <>
-              <polygon points="108,186 116,194 108,202 100,194" fill="url(#goldBevel)" stroke="#5E3F0A" strokeWidth="0.8" />
-              <polygon points="122,176 130,184 122,192 114,184" fill="url(#goldBevel)" stroke="#5E3F0A" strokeWidth="0.8" />
-              <polygon points="172,254 180,262 172,270 164,262" fill="url(#goldBevel)" stroke="#5E3F0A" strokeWidth="0.8" />
+              <polygon points="108,186 116,194 108,202 100,194" fill="#B8860B" stroke="#7E5806" strokeWidth="0.8" />
+              <polygon points="122,176 130,184 122,192 114,184" fill="#8B1E1E" stroke="#5E1111" strokeWidth="0.8" />
+              <polygon points="172,254 180,262 172,270 164,262" fill="#B8860B" stroke="#7E5806" strokeWidth="0.8" />
             </>
           )}
         </g>
 
-        {/* --- Sub-Heading: مشويات الباشا --- */}
         <g>
-          {/* Left Flanking Diamond Spear */}
           <polygon points="68,272 50,274 44,272 50,270" fill="#8B1E1E" />
-          <polygon points="70,272 75,276 70,280 65,276" fill="#8B1E1E" />
-          <polygon points="70,273 73,276 70,279 67,276" fill="url(#goldBevel)" />
+          <polygon points="70,272 75,276 70,280 65,276" fill="#5E1111" />
+          <polygon points="70,273 73,276 70,279 67,276" fill="#B8860B" />
 
-          {/* Subtext in Olive Grill Green */}
           <text
             x="150"
             y="278"
             textAnchor="middle"
-            fill="#364C23"
+            fill="#8B1E1E"
             fontSize={subFontSize}
             fontWeight="800"
             fontFamily="'Cairo', sans-serif"
@@ -328,21 +321,19 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
             {secondaryTitle}
           </text>
 
-          {/* Right Flanking Diamond Spear */}
-          <polygon points="230,272 225,276 230,280 235,276" fill="#8B1E1E" />
-          <polygon points="230,273 227,276 230,279 233,276" fill="url(#goldBevel)" />
+          <polygon points="230,272 225,276 230,280 235,276" fill="#5E1111" />
+          <polygon points="230,273 227,276 230,279 233,276" fill="#B8860B" />
           <polygon points="232,272 250,274 256,272 250,270" fill="#8B1E1E" />
         </g>
 
-        {/* --- English Text: EL BASHA GRILL --- */}
         <text
           x="150"
           y="300"
           textAnchor="middle"
-          fill="#A67C52"
+          fill="#6F4E37"
           fontSize="13.5"
           fontWeight="700"
-          fontFamily="'Cinzel', 'Trajan Pro', 'Cairo', serif"
+          fontFamily="'Plus Jakarta Sans', 'Cairo', sans-serif"
           letterSpacing="4"
         >
           {englishTitle}

@@ -5,6 +5,7 @@ import { posDb } from '../../services/db';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
 import { ConfirmModal } from '../common/ConfirmModal';
+import { apiClient } from '../../services/apiClient';
 
 export const UsersView: React.FC = () => {
   const { currentUser } = useAuth();
@@ -53,9 +54,9 @@ export const UsersView: React.FC = () => {
       showToast('لا يمكنك حذف الحساب الخاص بك وأنت مسجل الدخول به حالياً!', 'warning');
       return;
     }
-    const adminCount = users.filter((u) => u.role === 'admin').length;
-    if (user.role === 'admin' && adminCount <= 1) {
-      showToast('يجب الاحتفاظ بمدير نظام نشط واحد على الأقل.', 'warning');
+    const adminCount = users.filter((u) => ['super_admin', 'owner', 'admin'].includes(u.role)).length;
+    if (['super_admin', 'owner', 'admin'].includes(user.role) && adminCount <= 1) {
+      showToast('يجب الاحتفاظ بمدير نظام أو مالك نشط واحد على الأقل.', 'warning');
       return;
     }
     setDeletingUser(user);
@@ -76,6 +77,18 @@ export const UsersView: React.FC = () => {
     }
     const updated = { ...user, active: !user.active };
     posDb.saveUser(updated, currentUser?.id || 'admin', currentUser?.name || 'المدير العام');
+    if (apiClient.getAccessToken()) {
+      apiClient.request('/users', {
+        method: 'POST',
+        body: JSON.stringify({
+          id: updated.id,
+          name: updated.name,
+          username: updated.username,
+          role: updated.role,
+          active: updated.active,
+        }),
+      });
+    }
     showToast(
       updated.active
         ? `تم تفعيل حساب الموظف "${user.name}" بنجاح`
@@ -92,31 +105,26 @@ export const UsersView: React.FC = () => {
     }
 
     const isEdit = !!editingUser;
+    const rolePerms =
+      ['super_admin', 'owner', 'admin'].includes(formData.role)
+        ? ['all']
+        : formData.role === 'manager'
+        ? ['pos', 'reports', 'inventory', 'tables']
+        : formData.role === 'kitchen'
+        ? ['kds']
+        : ['pos', 'tables'];
 
-    if (editingUser) {
-      posDb.saveUser(
-        {
+    const savedUser: UserType = editingUser
+      ? {
           ...editingUser,
           name: formData.name.trim(),
           username: formData.username.trim(),
           password: formData.password ? formData.password : editingUser.password,
           pin: formData.pin ? formData.pin.trim() : editingUser.pin || '1234',
           role: formData.role,
-          permissions:
-            formData.role === 'admin'
-              ? ['all']
-              : formData.role === 'manager'
-              ? ['pos', 'reports', 'inventory', 'tables']
-              : formData.role === 'kitchen'
-              ? ['kds']
-              : ['pos', 'tables'],
-        },
-        currentUser?.id || 'admin',
-        currentUser?.name || 'المدير العام'
-      );
-    } else {
-      posDb.saveUser(
-        {
+          permissions: rolePerms,
+        }
+      : {
           id: `usr-${Date.now()}`,
           name: formData.name.trim(),
           username: formData.username.trim(),
@@ -125,19 +133,26 @@ export const UsersView: React.FC = () => {
           role: formData.role,
           branchId: 'branch-1',
           active: true,
-          permissions:
-            formData.role === 'admin'
-              ? ['all']
-              : formData.role === 'manager'
-              ? ['pos', 'reports', 'inventory', 'tables']
-              : formData.role === 'kitchen'
-              ? ['kds']
-              : ['pos', 'tables'],
+          permissions: rolePerms,
           createdAt: new Date().toISOString(),
-        },
-        currentUser?.id || 'admin',
-        currentUser?.name || 'المدير العام'
-      );
+        };
+
+    posDb.saveUser(savedUser, currentUser?.id || 'admin', currentUser?.name || 'المدير العام');
+
+    if (apiClient.getAccessToken()) {
+      apiClient.request('/users', {
+        method: 'POST',
+        body: JSON.stringify({
+          id: savedUser.id,
+          name: savedUser.name,
+          username: savedUser.username,
+          password: formData.password || undefined,
+          pin: formData.pin ? formData.pin.trim() : undefined,
+          role: savedUser.role,
+          branchId: savedUser.branchId,
+          active: savedUser.active,
+        }),
+      });
     }
 
     setIsModalOpen(false);
@@ -147,6 +162,10 @@ export const UsersView: React.FC = () => {
 
   const getRoleLabel = (role: UserRole) => {
     switch (role) {
+      case 'super_admin':
+        return 'مدير أعلى للمنظومة (Super Admin)';
+      case 'owner':
+        return 'مالك المطعم (Owner)';
       case 'admin':
         return 'مدير النظام (Admin)';
       case 'manager':
@@ -351,7 +370,9 @@ export const UsersView: React.FC = () => {
                   <option value="cashier">كاشير ومبيعات (نقطة البيع + الطاولات)</option>
                   <option value="kitchen">طاهي وشيف مطبخ (شاشة المطبخ KDS فقط)</option>
                   <option value="manager">مدير تشغيل (مبيعات + تقارير + مخزون)</option>
-                  <option value="admin">مدير نظام كامل (كافة الصلاحيات والإعدادات)</option>
+                  <option value="admin">مدير نظام (كافة الصلاحيات والإعدادات)</option>
+                  <option value="owner">مالك المطعم (المراقبة الحية + التقارير المالية)</option>
+                  <option value="super_admin">مدير أعلى للمنظومة (Super Admin)</option>
                 </select>
               </div>
 

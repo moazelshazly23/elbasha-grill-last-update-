@@ -2,73 +2,79 @@
 
 :root {
   --brand-primary: #8B1E1E;
-  --brand-primary-hover: #731717;
-  --brand-primary-subtle: #FDF6EE;
-  --brand-dark: #1F1511;
-  --brand-charcoal: #140E0B;
-  --brand-accent: #C59A3F;
-  --brand-accent-hover: #B0852B;
-  --brand-secondary: #364B24;
-  --brand-bg: #F7F4EE;
+  --brand-primary-hover: #721616;
+  --brand-secondary: #5E1111;
+  --brand-bg: #F8F5F0;
   --brand-surface: #FFFFFF;
-  --brand-border: #E5DACB;
+  --brand-surface-elevated: #FFFDFB;
+  --brand-accent: #8B1E1E;
+  --brand-accent-soft: #FDF2F2;
+  --brand-gold: #B8860B;
+  --brand-border: #E8DFD5;
+  --brand-text: #231610;
+  --brand-muted: #7A6455;
 }
 
+html,
 body {
-  font-family: 'Cairo', system-ui, -apple-system, sans-serif;
+  font-family: 'Cairo', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
   background-color: var(--brand-bg);
-  color: var(--brand-dark);
+  color: var(--brand-text);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-.font-editorial {
-  font-family: 'Amiri', 'Cairo', serif;
-}
-
 .font-num {
-  font-family: 'Plus Jakarta Sans', 'Cairo', system-ui, sans-serif;
+  font-family: 'JetBrains Mono', 'Plus Jakarta Sans', 'Cairo', monospace;
   font-variant-numeric: tabular-nums;
 }
 
-/* Tabular figures for pricing and quantities */
 .tabular-nums {
   font-variant-numeric: tabular-nums;
 }
 
-/* Enlarged, clear scrollbars for easy touch & mouse navigation */
+/* Crisp White & Burgundy Surface & Input Styling */
+.basha-light-workspace input:not([type="checkbox"]):not([type="radio"]):not([type="color"]),
+.basha-light-workspace select,
+.basha-light-workspace textarea {
+  background-color: #FFFFFF;
+  color: #231610;
+  border-color: #E5DACB;
+}
+
+.basha-light-workspace input:not([type="checkbox"]):not([type="radio"]):focus,
+.basha-light-workspace select:focus,
+.basha-light-workspace textarea:focus {
+  outline: none;
+  border-color: #8B1E1E;
+  box-shadow: 0 0 0 2px rgba(139, 30, 30, 0.14);
+}
+
+/* Preserve crisp white thermal paper in receipt previews */
+.thermal-preview-paper,
+.thermal-preview-paper * {
+  background-color: #ffffff;
+  color: #000000;
+}
+
+/* Subtle warm light scrollbar */
 ::-webkit-scrollbar {
-  width: 11px;
-  height: 11px;
+  width: 8px;
+  height: 8px;
 }
-
 ::-webkit-scrollbar-track {
-  background: #F2EBE1;
-  border-radius: 9999px;
+  background: #F8F5F0;
 }
-
 ::-webkit-scrollbar-thumb {
-  background: rgba(139, 30, 30, 0.45);
-  border-radius: 9999px;
-  border: 2px solid #F2EBE1;
+  background: rgba(139, 30, 30, 0.22);
+  border-radius: 6px;
+  border: 2px solid #F8F5F0;
 }
-
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(139, 30, 30, 0.8);
+  background: rgba(139, 30, 30, 0.45);
 }
 
-::-webkit-scrollbar-thumb:active {
-  background: #8B1E1E;
-}
-
-/* Thermal receipt printable mode */
 @media print {
-  @page {
-    margin: 0;
-    size: auto;
-  }
-  body {
-    background: #ffffff !important;
-    color: #000000 !important;
-  }
+  @page { margin: 0; size: auto; }
+  body { background: #ffffff !important; color: #000000 !important; }
 }

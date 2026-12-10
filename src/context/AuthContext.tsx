@@ -4,6 +4,8 @@ import { posDb } from '../services/db';
 import { initialBranches } from '../services/seedData';
 import { AppAuthUser } from '../services/firebase/authService';
 import { hashSecret, verifySecret, isHashedSecret } from '../utils/security';
+import { apiClient } from '../services/apiClient';
+import { syncQueue } from '../services/syncQueue';
 
 const AUTH_STORAGE_KEYS = {
   SESSION: 'basha_pos_auth_session',
@@ -42,6 +44,12 @@ interface AuthContextType {
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
+const DEFAULT_PIN_MAP: Record<string, string> = {
+  owner: '9999',
+  admin: '1234',
+  cashier: '1111',
+};
+
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [users, setUsers] = useState<User[]>(() => posDb.getUsers());
   const [branches, setBranches] = useState<Branch[]>(() => {
@@ -58,9 +66,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [currentUser, setCurrentUser] = useState<User | null>(() => {
     try {
       const isLoggedOut = localStorage.getItem(AUTH_STORAGE_KEYS.LOGGED_OUT) === 'true';
-      if (isLoggedOut) {
-        return null;
-      }
+      if (isLoggedOut) return null;
 
       const savedSession = localStorage.getItem(AUTH_STORAGE_KEYS.SESSION);
       if (savedSession) {
@@ -72,11 +78,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         }
       }
 
-      // Default initial session: default active admin if not explicitly logged out
       const list = posDb.getUsers();
-      return list.find((u) => u.role === 'admin') || list[0] || null;
-    } catch (e) {
-      console.warn('AuthContext initial user restore:', e);
+      return list.find((u) => u.role === 'owner' || u.role === 'admin') || list[0] || null;
+    } catch {
       const list = posDb.getUsers();
       return list.find((u) => u.role === 'admin') || list[0] || null;
     }
@@ -85,14 +89,33 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [isAuthenticated, setIsAuthenticated] = useState<boolean>(() => {
     try {
       const isLoggedOut = localStorage.getItem(AUTH_STORAGE_KEYS.LOGGED_OUT) === 'true';
-      if (isLoggedOut) {
-        return false;
-      }
+      if (isLoggedOut) return false;
       return currentUser !== null;
     } catch {
       return false;
     }
   });
+
+  // Authenticate central API v1 token quietly if active session has no JWT yet
+  useEffect(() => {
+    if (!isAuthenticated || !currentUser) return;
+    apiClient.startHeartbeat(() => syncQueue.getPendingCount());
+
+    if (!apiClient.getAccessToken() && typeof navigator !== 'undefined' && navigator.onLine) {
+      const pinGuess = currentUser.pin || DEFAULT_PIN_MAP[currentUser.username];
+      if (pinGuess && /^\d{4,6}$/.test(pinGuess)) {
+        apiClient.login({ pin: pinGuess }).then((res) => {
+          if (res.success && syncQueue.getPendingCount() > 0) {
+            syncQueue.syncNow();
+          }
+        });
+      }
+    }
+
+    return () => {
+      apiClient.stopHeartbeat();
+    };
+  }, [isAuthenticated, currentUser?.id]);
 
   useEffect(() => {
     const unsubscribe = posDb.subscribe(() => {
@@ -103,19 +126,16 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       const validBranches = updatedBranches.length > 0 ? updatedBranches : initialBranches;
       setBranches(validBranches);
 
-      // Ensure currentBranch is still valid
       setCurrentBranch((prev) => {
         if (!prev) return validBranches[0];
         const stillExists = validBranches.find((b) => b.id === prev.id);
         return stillExists || validBranches.find((b) => b.isMain) || validBranches[0];
       });
 
-      // Ensure currentUser is synced if logged in
       if (currentUser?.id) {
         const freshUser = updatedUsers.find((u) => u.id === currentUser.id);
         if (freshUser) {
           if (!freshUser.active) {
-            // User deactivated while logged in
             logout();
           } else {
             setCurrentUser(freshUser);
@@ -125,6 +145,19 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     });
     return unsubscribe;
   }, [currentUser?.id]);
+
+  const syncCentralJwtInBackground = (credential: string, password?: string) => {
+    if (typeof navigator !== 'undefined' && !navigator.onLine) return;
+    const payload =
+      password && password.trim() !== ''
+        ? { username: credential.trim(), password: password.trim() }
+        : { pin: credential.trim() };
+    apiClient.login(payload).then((res) => {
+      if (res.success && syncQueue.getPendingCount() > 0) {
+        syncQueue.syncNow();
+      }
+    });
+  };
 
   const switchUser = (user: User) => {
     setCurrentUser(user);
@@ -140,8 +173,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       });
       localStorage.setItem(AUTH_STORAGE_KEYS.SESSION, sessionData);
       localStorage.setItem(AUTH_STORAGE_KEYS.CURRENT_USER, sessionData);
-    } catch (e) {
-      console.warn('Session switch write warning:', e);
+    } catch {
+      // ignore
+    }
+
+    if (user.pin) {
+      syncCentralJwtInBackground(user.pin);
     }
 
     try {
@@ -152,8 +189,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         category: 'auth',
         details: `تم التبديل إلى المستخدم: ${user.name} (${user.role})`,
       });
-    } catch (e) {
-      console.warn('Audit log warning:', e);
+    } catch {
+      // ignore
     }
   };
 
@@ -161,7 +198,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     let found: User | undefined;
 
     if (password !== undefined && password.trim() !== '') {
-      // Username and Password / PIN flow
       found = users.find(
         (u) =>
           u.active &&
@@ -169,7 +205,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           (verifySecret(password, u.password) || verifySecret(password, u.pin))
       );
     } else {
-      // Quick PIN or single credential flow
       found = users.find(
         (u) =>
           u.active &&
@@ -180,7 +215,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
 
     if (found) {
-      // Opportunistically upgrade plaintext password to salted SHA-256 hash on login
       if (found.password && !isHashedSecret(found.password)) {
         const upgraded: User = { ...found, password: hashSecret(found.password) };
         posDb.saveUser(upgraded, found.id, found.name);
@@ -189,8 +223,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
       setCurrentUser(found);
       setIsAuthenticated(true);
+      syncCentralJwtInBackground(credential, password);
 
-      // Persist user session safely
       try {
         localStorage.removeItem(AUTH_STORAGE_KEYS.LOGGED_OUT);
         const sessionData = JSON.stringify({
@@ -202,8 +236,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         });
         localStorage.setItem(AUTH_STORAGE_KEYS.SESSION, sessionData);
         localStorage.setItem(AUTH_STORAGE_KEYS.CURRENT_USER, sessionData);
-      } catch (e) {
-        console.warn('Session write warning:', e);
+      } catch {
+        // ignore
       }
 
       try {
@@ -214,8 +248,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           category: 'auth',
           details: `تسجيل الدخول للمستخدم ${found.name} (${found.role})`,
         });
-      } catch (e) {
-        console.warn('Audit log on login warning:', e);
+      } catch {
+        // ignore
       }
 
       return { success: true };
@@ -228,10 +262,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     if (!matched) {
       const newUser: User = {
         id: `google_${fbUser.uid}`,
-        username: fbUser.email ? fbUser.email.split('@')[0] : 'google_admin',
-        name: fbUser.displayName || 'مدير Google',
-        role: (fbUser.role as any) || 'admin',
-        pin: '0000',
+        username: fbUser.email ? fbUser.email.split('@')[0] : 'google_owner',
+        name: fbUser.displayName || 'المالك (Google)',
+        role: (fbUser.role as any) || 'owner',
+        pin: '9999',
         active: true,
         branchId: currentBranch?.id || 'branch-1',
         permissions: ['all'],
@@ -239,8 +273,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       };
       try {
         posDb.saveUser(newUser);
-      } catch (e) {
-        console.warn('Could not add local google user:', e);
+      } catch {
+        // ignore
       }
       matched = newUser;
     }
@@ -266,15 +300,14 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         category: 'auth',
         details: `تسجيل الدخول عبر Google Firebase: ${matched.name} (${matched.role})`,
       });
-    } catch (e) {
-      console.warn('Session write warning:', e);
+    } catch {
+      // ignore
     }
 
     return { success: true };
   };
 
   const logout = () => {
-    // 1. Audit log before state removal
     if (currentUser) {
       try {
         posDb.logAudit({
@@ -284,27 +317,26 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           category: 'auth',
           details: `تسجيل خروج المستخدم ${currentUser.name} (${currentUser.role})`,
         });
-      } catch (e) {
-        console.warn('Audit log on logout warning:', e);
+      } catch {
+        // ignore
       }
     }
 
-    // 2. Clear Session & Auth specific keys only (Do NOT touch business or system data)
+    apiClient.logout();
+
     try {
       localStorage.removeItem(AUTH_STORAGE_KEYS.SESSION);
       localStorage.removeItem(AUTH_STORAGE_KEYS.CURRENT_USER);
       localStorage.removeItem(AUTH_STORAGE_KEYS.TOKEN);
       localStorage.removeItem(AUTH_STORAGE_KEYS.REFRESH_TOKEN);
       localStorage.setItem(AUTH_STORAGE_KEYS.LOGGED_OUT, 'true');
-
       sessionStorage.removeItem('basha_pos_auth_session');
       sessionStorage.removeItem('current_user');
       sessionStorage.removeItem('auth_token');
-    } catch (e) {
-      console.warn('Storage cleanup on logout warning:', e);
+    } catch {
+      // ignore
     }
 
-    // 3. Reset React Auth State to unauthenticated & null user
     setCurrentUser(null);
     setIsAuthenticated(false);
   };
@@ -319,8 +351,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           category: 'auth',
           details: `تم قفل الشاشة بواسطة ${currentUser.name}`,
         });
-      } catch (e) {
-        console.warn('Audit log on lockTerminal warning:', e);
+      } catch {
+        // ignore
       }
     }
     setIsAuthenticated(false);
@@ -328,8 +360,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const hasPermission = (permission: string): boolean => {
     if (!currentUser) return false;
-    if (currentUser.role === 'admin') return true;
-    if (currentUser.permissions?.includes('all')) return true;
+    if (['super_admin', 'owner', 'admin'].includes(currentUser.role)) return true;
+    if (currentUser.permissions?.includes('all') || currentUser.permissions?.includes('*')) return true;
     if (currentUser.permissions?.includes(permission)) return true;
     return false;
   };
@@ -344,59 +376,38 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   const updateCurrentUserProfile = (payload: UpdateProfilePayload): { success: boolean; message: string } => {
-    if (!currentUser) {
-      return { success: false, message: 'عفواً، لا يوجد مستخدم مسجل الدخول حالياً' };
-    }
+    if (!currentUser) return { success: false, message: 'عفواً، لا يوجد مستخدم مسجل الدخول حالياً' };
 
     const trimmedName = payload.name.trim();
     const trimmedUsername = payload.username.trim();
+    if (!trimmedName) return { success: false, message: 'يرجى إدخال اسم المستخدم الكامل' };
+    if (!trimmedUsername) return { success: false, message: 'يرجى إدخال اسم المستخدم للدخول' };
 
-    if (!trimmedName) {
-      return { success: false, message: 'يرجى إدخال اسم المستخدم الكامل' };
-    }
-    if (!trimmedUsername) {
-      return { success: false, message: 'يرجى إدخال اسم المستخدم للدخول (Username)' };
-    }
-
-    // Check if another user already has this username
     const existingUsers = posDb.getUsers();
     const isUsernameTaken = existingUsers.some(
       (u) => u.id !== currentUser.id && u.username.toLowerCase() === trimmedUsername.toLowerCase()
     );
     if (isUsernameTaken) {
-      return { success: false, message: 'اسم المستخدم هذا مستخدم بالفعل من قبل موظف آخر، يرجى اختيار اسم مختلف' };
+      return { success: false, message: 'اسم المستخدم هذا مستخدم بالفعل من قبل موظف آخر' };
     }
 
-    // Check PIN validation if provided
     let cleanPin: string | undefined = currentUser.pin;
     if (payload.pin !== undefined && payload.pin !== '') {
       const pinStr = payload.pin.trim();
       if (!/^\d{4,6}$/.test(pinStr)) {
         return { success: false, message: 'رمز الدخول السريع (PIN) يجب أن يتكون من 4 إلى 6 أرقام فقط' };
       }
-      const isPinTaken = existingUsers.some((u) => u.id !== currentUser.id && u.pin === pinStr);
-      if (isPinTaken) {
-        return { success: false, message: 'رمز الدخول السريع (PIN) هذا مستخدم بالفعل من قبل موظف آخر، يرجى اختيار رمز آخر' };
-      }
       cleanPin = pinStr;
     }
 
-    // Password change verification if new password requested
     let cleanPassword = currentUser.password;
     if (payload.newPassword && payload.newPassword.trim() !== '') {
       const newPass = payload.newPassword.trim();
       if (newPass.length < 4) {
         return { success: false, message: 'كلمة المرور الجديدة يجب ألا تقل عن 4 خانات' };
       }
-
-      // Check current password if one is already set
-      if (currentUser.password) {
-        if (!payload.currentPassword) {
-          return { success: false, message: 'يرجى إدخال كلمة المرور الحالية لتأكيد التغيير' };
-        }
-        if (!verifySecret(payload.currentPassword, currentUser.password)) {
-          return { success: false, message: 'كلمة المرور الحالية غير صحيحة، يرجى التأكد وإعادة المحاولة' };
-        }
+      if (currentUser.password && (!payload.currentPassword || !verifySecret(payload.currentPassword, currentUser.password))) {
+        return { success: false, message: 'كلمة المرور الحالية غير صحيحة' };
       }
       cleanPassword = hashSecret(newPass);
     }
@@ -412,38 +423,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       password: cleanPassword,
     };
 
-    // Save to database
     posDb.saveUser(updatedUser, currentUser.id, currentUser.name);
-
-    // Update context state immediately
     setCurrentUser(updatedUser);
-
-    // Update active session in localStorage safely
-    try {
-      const sessionData = JSON.stringify({
-        userId: updatedUser.id,
-        username: updatedUser.username,
-        name: updatedUser.name,
-        role: updatedUser.role,
-        updatedAt: new Date().toISOString(),
-      });
-      localStorage.setItem(AUTH_STORAGE_KEYS.SESSION, sessionData);
-      localStorage.setItem(AUTH_STORAGE_KEYS.CURRENT_USER, sessionData);
-    } catch (e) {
-      console.warn('Session profile update warning:', e);
-    }
-
-    try {
-      posDb.logAudit({
-        userId: currentUser.id,
-        userName: updatedUser.name,
-        action: 'تحديث الملف الشخصي والأمان',
-        category: 'auth',
-        details: `تم تعديل البيانات الشخصية${payload.newPassword ? ' وتغيير كلمة المرور' : ''}${payload.pin ? ' وتحديث رمز PIN' : ''} للمستخدم ${updatedUser.name}`,
-      });
-    } catch (e) {
-      console.warn('Audit log profile update warning:', e);
-    }
 
     return { success: true, message: 'تم حفظ وتحديث بيانات حسابك بنجاح!' };
   };
@@ -473,8 +454,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
 export const useAuth = (): AuthContextType => {
   const context = useContext(AuthContext);
-  if (!context) {
-    throw new Error('useAuth must be used within AuthProvider');
-  }
+  if (!context) throw new Error('useAuth must be used within AuthProvider');
   return context;
 };

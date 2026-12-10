@@ -1,4 +1,4 @@
-export type UserRole = 'admin' | 'cashier' | 'kitchen' | 'manager';
+export type UserRole = 'super_admin' | 'owner' | 'admin' | 'manager' | 'cashier' | 'kitchen';
 
 export interface User {
   id: string;
@@ -337,6 +337,11 @@ export interface Order {
   stationStates?: OrderStationState[];
   overallKitchenStatus?: KitchenStationStatus;
   cancellationRecordId?: string;
+  idempotencyKey?: string;
+  operationId?: string;
+  syncStatus?: 'local_pending' | 'cloud_confirmed' | 'sync_failed';
+  syncedAt?: string;
+  syncError?: string;
 }
 
 export interface Supplier {
@@ -847,4 +852,76 @@ export interface KitchenPrintJobRecord {
   startedAt?: string;
   completedAt?: string;
 }
+
+export interface StockMovementRecord {
+  id: string;
+  ingredientId: string;
+  ingredientName: string;
+  branchId: string;
+  movementType: 'sale_deduction' | 'purchase_in' | 'wastage' | 'adjustment';
+  quantityDelta: number;
+  previousStock: number;
+  newStock: number;
+  unitCost: number;
+  totalCost: number;
+  referenceType: 'order' | 'purchase' | 'manual';
+  referenceId: string;
+  idempotencyKey?: string;
+  performedBy: string;
+  notes?: string;
+  createdAt: string;
+}
+
+export interface CloudNotificationItem {
+  id: string;
+  type: 'new_order' | 'order_cancelled' | 'order_refunded' | 'low_stock' | 'out_of_stock' | 'pos_offline' | 'pos_online' | 'high_expense' | 'printer_failed';
+  severity: 'info' | 'warning' | 'critical';
+  titleAr: string;
+  titleEn: string;
+  messageAr: string;
+  messageEn: string;
+  branchId?: string;
+  referenceId?: string;
+  read: boolean;
+  createdAt: string;
+}
+
+export interface DeviceStatusItem {
+  deviceId: string;
+  deviceName: string;
+  deviceType: 'desktop_pos' | 'android_owner' | 'admin_web';
+  branchId: string;
+  status: 'online' | 'offline';
+  lastSeenAt: string;
+  lastSyncAt?: string;
+  pendingOutboxCount: number;
+}
+
+export interface FinancialSummary {
+  periodLabel: string;
+  startDate: string;
+  endDate: string;
+  ordersCount: number;
+  completedOrdersCount: number;
+  activeOrdersCount: number;
+  cancelledOrdersCount: number;
+  refundedOrdersCount: number;
+  grossSales: number;
+  discountsTotal: number;
+  netSales: number;
+  cashCollected: number;
+  electronicCollected: number;
+  refundsTotal: number;
+  expensesTotal: number;
+  cogsTotal: number;
+  grossProfit: number;
+  estimatedNetProfit: number;
+  averageOrderValue: number;
+  hasIncompleteCostData: boolean;
+  missingCostItemsCount: number;
+  missingCostWarning: string | null;
+  salesByOrderType: Record<string, { count: number; total: number }>;
+  salesByPaymentMethod: Record<string, number>;
+}
+
 

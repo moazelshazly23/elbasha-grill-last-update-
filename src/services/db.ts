@@ -138,6 +138,21 @@ export class POSDatabase {
     this.sqliteEngine.subscribe(() => {
       this.notify();
     });
+    // Transition local_pending -> cloud_confirmed / sync_failed ONLY on real server ACK
+    syncQueue.onOrderSyncResult((orderId, syncStatus, error) => {
+      const orders = this.getOrders();
+      const target = orders.find((o) => o.id === orderId);
+      if (target) {
+        target.syncStatus = syncStatus;
+        if (syncStatus === 'cloud_confirmed') {
+          target.syncedAt = new Date().toISOString();
+          target.syncError = undefined;
+        } else {
+          target.syncError = error;
+        }
+        this.save(STORAGE_KEYS.ORDERS, orders);
+      }
+    });
   }
 
   /**
@@ -1810,8 +1825,13 @@ export class POSDatabase {
   }
 
   public createOrder(order: Order): Order {
+    const idempotencyKey =
+      order.idempotencyKey ||
+      `order:${order.id}:${order.orderNumber}`;
     const normalizedOrder: Order = {
       ...order,
+      idempotencyKey,
+      syncStatus: order.syncStatus || 'local_pending',
       paymentStatus: order.paymentStatus || 'paid',
       channel: order.channel || 'pos',
       printStatus: order.printStatus || 'pending',
@@ -1820,7 +1840,7 @@ export class POSDatabase {
     const orders = this.getOrders();
     orders.unshift(normalizedOrder);
     this.save(STORAGE_KEYS.ORDERS, orders);
-    syncQueue.enqueue('create', 'orders', normalizedOrder.id, normalizedOrder);
+    syncQueue.enqueue('create', 'orders', normalizedOrder.id, normalizedOrder, idempotencyKey);
 
     // If linked to a table, update table status
     if (normalizedOrder.tableId) {
@@ -1987,6 +2007,7 @@ export class POSDatabase {
 
     this.save(STORAGE_KEYS.OFFERS, offers);
     this.syncOfferItemsToSQLite(offers);
+    syncQueue.enqueue(existingIdx >= 0 ? 'update' : 'create', 'offers', normalizedOffer.id, normalizedOffer);
 
     this.logAudit({
       userId,

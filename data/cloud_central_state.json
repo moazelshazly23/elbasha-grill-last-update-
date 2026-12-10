@@ -1,0 +1,431 @@
+{
+  "settings": {
+    "name": "مشويات الباشا",
+    "englishName": "EL BASHA GRILL",
+    "slogan": "مشويات الباشا ... انت الباشا",
+    "currency": "ج.م",
+    "currencySymbol": "EGP",
+    "primaryColor": "#1e472b",
+    "secondaryColor": "#03260e",
+    "backgroundColor": "#060807",
+    "accentColor": "#60a175",
+    "kitchenPrinterName": "Rongta RP350 (Kitchen - 80mm)",
+    "kitchenPrinterIp": "192.168.1.200",
+    "kitchenPrinterPort": 9100,
+    "paperWidth": "80mm",
+    "updatedAt": "2026-11-17T12:21:51.494Z"
+  },
+  "branches": [
+    {
+      "id": "branch-1",
+      "name": "الفرع الرئيسي",
+      "nameEn": "Main Branch",
+      "address": "",
+      "phone": "",
+      "isMain": true,
+      "active": true,
+      "createdAt": "2026-11-17T12:21:51.494Z"
+    }
+  ],
+  "users": [
+    {
+      "id": "user-owner",
+      "name": "صاحب المطعم (Owner)",
+      "username": "owner",
+      "email": "owner@elbasha.local",
+      "role": "owner",
+      "branchId": "branch-1",
+      "passwordHash": "scrypt$6d3c925f5410dd034aa5a03da13d95d5$7286edec935544febab2c13c5ccd0c7b355729994feb41868fbd6cefb70608d3f7fa746c9e586f4224c18dd2e14103d8a8e9e7036b0bd79f1df9df79595f8657",
+      "pinHash": "scrypt$bc9863abee83f2e73dd8944b712799c0$da7045437c9270aabcd90a362d42cc5db7cf85664c1d4d1bdae8c8503da8e003a252d2054517f7fbc6e35f3f6aaa2299db7f167da1249152fe9212db34fed895",
+      "permissions": [
+        "owner:dashboard",
+        "owner:reports",
+        "owner:orders",
+        "owner:inventory",
+        "owner:employees",
+        "owner:expenses",
+        "owner:notifications",
+        "owner:devices",
+        "users:manage",
+        "orders:create",
+        "orders:cancel",
+        "orders:refund",
+        "orders:read",
+        "catalog:write",
+        "inventory:write",
+        "inventory:adjust",
+        "offers:write",
+        "expenses:write",
+        "shifts:manage",
+        "sync:push",
+        "sync:pull",
+        "printers:manage",
+        "audit:read",
+        "backup:export"
+      ],
+      "active": true,
+      "createdAt": "2026-11-17T12:21:51.494Z",
+      "updatedAt": "2026-11-17T12:21:51.494Z"
+    },
+    {
+      "id": "user-admin",
+      "name": "المدير العام (Admin)",
+      "username": "admin",
+      "email": "admin@elbasha.local",
+      "role": "admin",
+      "branchId": "branch-1",
+      "passwordHash": "scrypt$fa15b328d7651aec852dfd1e48b8a6fe$e0f6a375a00c8369b786e329766328841769ca361071ef25dfdaa41335a8888e48b31c4804773b21cde6525c819084bd8c996ed4d36f15a9b5a93cb716f0f861",
+      "pinHash": "scrypt$7e5cfdfed71c86e7653600f31ebe8c38$86cddb77e4c7404ca0353713f314931bec7b5543e1f13d21a5a277b5ea230c56b039cc0378877cb75f0492f5f584892b1f3297d670d1c273650b35ea7e1702d5",
+      "permissions": [
+        "owner:dashboard",
+        "owner:reports",
+        "owner:orders",
+        "owner:inventory",
+        "owner:employees",
+        "owner:expenses",
+        "owner:notifications",
+        "owner:devices",
+        "users:manage",
+        "orders:create",
+        "orders:cancel",
+        "orders:refund",
+        "orders:read",
+        "catalog:write",
+        "inventory:write",
+        "inventory:adjust",
+        "offers:write",
+        "expenses:write",
+        "shifts:manage",
+        "sync:push",
+        "sync:pull",
+        "printers:manage",
+        "audit:read",
+        "backup:export"
+      ],
+      "active": true,
+      "createdAt": "2026-11-17T12:21:51.494Z",
+      "updatedAt": "2026-11-17T12:21:51.494Z"
+    },
+    {
+      "id": "user-cashier",
+      "name": "كاشير الصالة",
+      "username": "cashier",
+      "role": "cashier",
+      "branchId": "branch-1",
+      "passwordHash": "scrypt$bbb5130702d78c0daa9f214dc3bb5426$bafbf9226169105c88c93379daf8ddea6089dc5a9c246bff1438e3e9bae8d6193b778fe14f747a274e0de50762d9513bb7a0a926ddcbf169cd7bcdaa06cb1c81",
+      "pinHash": "scrypt$f4876b69f48ef057a93c55336071e518$f0626619007c0ac72927ed58d7c1f301c3baf6095b029bc5c04b402f525a12aefcacc72338e82fded8de84562b090660807d899d68d26686a44e6b9708e4cb5d",
+      "permissions": [
+        "orders:create",
+        "orders:read",
+        "shifts:manage",
+        "expenses:write",
+        "sync:push",
+        "sync:pull",
+        "printers:manage"
+      ],
+      "active": true,
+      "createdAt": "2026-11-17T12:21:51.494Z",
+      "updatedAt": "2026-11-17T12:21:51.494Z"
+    }
+  ],
+  "devices": [
+    {
+      "id": "devrec-351966b2-9506-4e72-9845-f6f5ff12d547",
+      "deviceId": "curl-verify",
+      "deviceName": "Terminal",
+      "deviceType": "admin_web",
+      "branchId": "branch-1",
+      "status": "offline",
+      "lastSeenAt": "2026-11-17T12:22:43.587Z",
+      "pendingOutboxCount": 0,
+      "createdAt": "2026-11-17T12:22:43.587Z"
+    },
+    {
+      "id": "devrec-4898bb4a-ac9f-4fda-ab48-4012a3c715fc",
+      "deviceId": "pos-desktop-4a564fff",
+      "deviceName": "Desktop POS Terminal",
+      "deviceType": "desktop_pos",
+      "branchId": "branch-1",
+      "status": "offline",
+      "lastSeenAt": "2026-11-17T12:55:59.339Z",
+      "pendingOutboxCount": 0,
+      "createdAt": "2026-11-17T12:51:29.842Z"
+    },
+    {
+      "id": "devrec-c60c3494-237c-4c71-b753-339820487016",
+      "deviceId": "test-owner-android",
+      "deviceName": "Terminal",
+      "deviceType": "android_owner",
+      "branchId": "branch-1",
+      "status": "online",
+      "lastSeenAt": "2026-12-10T14:02:30.000Z",
+      "pendingOutboxCount": 0,
+      "createdAt": "2026-11-17T12:56:10.681Z"
+    },
+    {
+      "id": "devrec-0567df55-46ec-4a2f-9387-093a49c8d3ab",
+      "deviceId": "test-cashier-pos",
+      "deviceName": "Terminal",
+      "deviceType": "desktop_pos",
+      "branchId": "branch-1",
+      "status": "online",
+      "lastSeenAt": "2026-12-10T14:02:30.078Z",
+      "pendingOutboxCount": 0,
+      "createdAt": "2026-11-17T12:56:10.744Z",
+      "lastSyncAt": "2026-12-10T14:02:30.078Z"
+    }
+  ],
+  "deviceSessions": [
+    {
+      "id": "sess-d45f6bf8-babd-4879-9d94-e70687c13b5a",
+      "userId": "user-cashier",
+      "deviceId": "test-cashier-pos",
+      "refreshTokenHash": "a6d49a9298e11e05f6a4bd67d4085f4352ad395093ff331c1c1fac73eaba5a9d",
+      "expiresAt": "2027-01-09T14:02:30.061Z",
+      "revoked": false,
+      "ipAddress": "127.0.0.1",
+      "createdAt": "2026-12-10T14:02:30.061Z"
+    },
+    {
+      "id": "sess-850012ec-ac15-48ee-b677-c6e2d8de436c",
+      "userId": "user-owner",
+      "deviceId": "test-owner-android",
+      "refreshTokenHash": "32044d1294a9403bab9fe99f0a148cd5e607bcc8fd47bcbd03f72fd2d09ab312",
+      "expiresAt": "2027-01-09T14:02:30.004Z",
+      "revoked": false,
+      "ipAddress": "127.0.0.1",
+      "createdAt": "2026-12-10T14:02:30.004Z"
+    },
+    {
+      "id": "sess-cfbce366-dca0-49ed-bebe-105cac2c1490",
+      "userId": "user-owner",
+      "deviceId": "test-owner-android",
+      "refreshTokenHash": "aba39fbc4e327b7d5ef1d1c9693a8f233d7317c96cb629249c724df5dbf9b0fc",
+      "expiresAt": "2027-01-09T14:02:30.000Z",
+      "revoked": true,
+      "ipAddress": "127.0.0.1",
+      "createdAt": "2026-12-10T14:02:30.000Z"
+    },
+    {
+      "id": "sess-4939450f-81b2-4cbc-9a6e-83881c28c3c0",
+      "userId": "user-cashier",
+      "deviceId": "test-cashier-pos",
+      "refreshTokenHash": "245da2855721bd80cee10b1079d65bc4cc6f6b44db0da3259148e13f10231c83",
+      "expiresAt": "2026-12-17T12:56:10.744Z",
+      "revoked": false,
+      "ipAddress": "127.0.0.1",
+      "createdAt": "2026-11-17T12:56:10.744Z"
+    },
+    {
+      "id": "sess-da718420-687b-498d-bce0-aa53e2a81dce",
+      "userId": "user-owner",
+      "deviceId": "test-owner-android",
+      "refreshTokenHash": "1ba19ce765676298e5389d5d82a2cb2311e4b56ba811945862b953e8970e92ae",
+      "expiresAt": "2026-12-17T12:56:10.685Z",
+      "revoked": false,
+      "ipAddress": "127.0.0.1",
+      "createdAt": "2026-11-17T12:56:10.685Z"
+    },
+    {
+      "id": "sess-ccca3601-792d-4823-a247-5c242b209b91",
+      "userId": "user-owner",
+      "deviceId": "test-owner-android",
+      "refreshTokenHash": "dc1fc8bc1929cb10b0c438b24fa8767b84ec51c191ace9e4337a9498d510393a",
+      "expiresAt": "2026-12-17T12:56:10.681Z",
+      "revoked": true,
+      "ipAddress": "127.0.0.1",
+      "createdAt": "2026-11-17T12:56:10.681Z"
+    },
+    {
+      "id": "sess-8923f321-11fe-450d-b4fa-1763ca8b2941",
+      "userId": "user-owner",
+      "deviceId": "curl-verify",
+      "refreshTokenHash": "3b479a49034d7d6d2107b191c256238f54b53be2dcb9faea100eabfa1f6f92d0",
+      "expiresAt": "2026-12-17T12:22:43.587Z",
+      "revoked": false,
+      "ipAddress": "127.0.0.1",
+      "userAgent": "curl/7.88.1",
+      "createdAt": "2026-11-17T12:22:43.587Z"
+    }
+  ],
+  "categories": [],
+  "products": [],
+  "ingredients": [],
+  "recipes": [],
+  "stockMovements": [],
+  "suppliers": [],
+  "purchases": [],
+  "offers": [],
+  "orders": [],
+  "orderStatusHistory": [
+    {
+      "id": "osh-664511ca-e44d-4e04-ac1a-512922be6a18",
+      "orderId": "ord-test-1796911350073",
+      "previousStatus": null,
+      "newStatus": "confirmed",
+      "changedByUserId": "user-cashier",
+      "changedByName": "كاشير الصالة",
+      "createdAt": "2026-12-10T14:02:30.075Z"
+    },
+    {
+      "id": "osh-2630a143-1699-4e4e-9b31-8a2c95f6ecfd",
+      "orderId": "ord-test-1794920170754",
+      "previousStatus": null,
+      "newStatus": "confirmed",
+      "changedByUserId": "user-cashier",
+      "changedByName": "كاشير الصالة",
+      "createdAt": "2026-11-17T12:56:10.757Z"
+    }
+  ],
+  "tables": [],
+  "customers": [],
+  "expenses": [],
+  "cashSessions": [],
+  "notifications": [
+    {
+      "type": "new_order",
+      "severity": "info",
+      "titleAr": "طلب جديد ORD-TEST-1796911350073",
+      "titleEn": "New Order ORD-TEST-1796911350073",
+      "messageAr": "بقيمة 500.00 ج.م (كاشير الصالة)",
+      "messageEn": "Total 500.00 EGP by كاشير الصالة",
+      "branchId": "branch-1",
+      "referenceId": "ord-test-1796911350073",
+      "id": "notif-6495839b-b7a5-4da2-b971-a571fd607e01",
+      "read": false,
+      "createdAt": "2026-12-10T14:02:30.075Z"
+    },
+    {
+      "type": "new_order",
+      "severity": "info",
+      "titleAr": "طلب جديد ORD-TEST-1794920170754",
+      "titleEn": "New Order ORD-TEST-1794920170754",
+      "messageAr": "بقيمة 500.00 ج.م (كاشير الصالة)",
+      "messageEn": "Total 500.00 EGP by كاشير الصالة",
+      "branchId": "branch-1",
+      "referenceId": "ord-test-1794920170754",
+      "id": "notif-5956897e-0dae-4745-8ca9-0f279773e20f",
+      "read": false,
+      "createdAt": "2026-11-17T12:56:10.758Z"
+    }
+  ],
+  "printerJobs": [],
+  "printerLogs": [],
+  "syncLogs": [
+    {
+      "id": "slog-45fb4418-7f1f-4cc9-b1d3-61ff643da48d",
+      "operationId": "op-1-1796911350073",
+      "idempotencyKey": "orders:ord-test-1796911350073:create:initial",
+      "deviceId": "test-cashier-pos",
+      "entity": "orders",
+      "entityId": "ord-test-1796911350073",
+      "action": "create",
+      "status": "duplicate_ignored",
+      "message": "Order already synced earlier (no duplicate order or double inventory deduction)",
+      "createdAt": "2026-12-10T14:02:30.078Z"
+    },
+    {
+      "id": "slog-5f06cf4c-6ade-48c0-b8e0-c1b0fbd963ec",
+      "operationId": "op-1-1796911350073",
+      "idempotencyKey": "orders:ord-test-1796911350073:create:initial",
+      "deviceId": "test-cashier-pos",
+      "entity": "orders",
+      "entityId": "ord-test-1796911350073",
+      "action": "create",
+      "status": "synced",
+      "message": "Order persisted and inventory deducted once",
+      "createdAt": "2026-12-10T14:02:30.074Z"
+    },
+    {
+      "id": "slog-82bd7334-fb2c-4e62-8720-ad8b7b95dd62",
+      "operationId": "op-1-1794920170754",
+      "idempotencyKey": "orders:ord-test-1794920170754:create:initial",
+      "deviceId": "test-cashier-pos",
+      "entity": "orders",
+      "entityId": "ord-test-1794920170754",
+      "action": "create",
+      "status": "duplicate_ignored",
+      "message": "Order already synced earlier (no duplicate order or double inventory deduction)",
+      "createdAt": "2026-11-17T12:56:10.761Z"
+    },
+    {
+      "id": "slog-e81520dc-8e70-4e8a-91ad-eb9c5c88a361",
+      "operationId": "op-1-1794920170754",
+      "idempotencyKey": "orders:ord-test-1794920170754:create:initial",
+      "deviceId": "test-cashier-pos",
+      "entity": "orders",
+      "entityId": "ord-test-1794920170754",
+      "action": "create",
+      "status": "synced",
+      "message": "Order persisted and inventory deducted once",
+      "createdAt": "2026-11-17T12:56:10.757Z"
+    }
+  ],
+  "auditLogs": [
+    {
+      "userId": "user-cashier",
+      "userName": "كاشير الصالة",
+      "role": "cashier",
+      "action": "تسجيل دخول API v1",
+      "category": "auth",
+      "details": "Device: test-cashier-pos",
+      "ipAddress": "127.0.0.1",
+      "id": "aud-53e832a2-e8da-4265-bd8e-60d37be92ef4",
+      "timestamp": "2026-12-10T14:02:30.061Z"
+    },
+    {
+      "userId": "user-owner",
+      "userName": "صاحب المطعم (Owner)",
+      "role": "owner",
+      "action": "تسجيل دخول API v1",
+      "category": "auth",
+      "details": "Device: test-owner-android",
+      "ipAddress": "127.0.0.1",
+      "id": "aud-f39d1109-c859-4dcd-89cd-10b0c0d17c82",
+      "timestamp": "2026-12-10T14:02:30.000Z"
+    },
+    {
+      "userId": "user-cashier",
+      "userName": "كاشير الصالة",
+      "role": "cashier",
+      "action": "تسجيل دخول API v1",
+      "category": "auth",
+      "details": "Device: test-cashier-pos",
+      "ipAddress": "127.0.0.1",
+      "id": "aud-4ec2aa7f-67f7-40d2-906c-48b99c89b0e3",
+      "timestamp": "2026-11-17T12:56:10.744Z"
+    },
+    {
+      "userId": "user-owner",
+      "userName": "صاحب المطعم (Owner)",
+      "role": "owner",
+      "action": "تسجيل دخول API v1",
+      "category": "auth",
+      "details": "Device: test-owner-android",
+      "ipAddress": "127.0.0.1",
+      "id": "aud-b70e3a27-1551-4a75-83d5-8de101a8435a",
+      "timestamp": "2026-11-17T12:56:10.681Z"
+    },
+    {
+      "userId": "user-owner",
+      "userName": "صاحب المطعم (Owner)",
+      "role": "owner",
+      "action": "تسجيل دخول API v1",
+      "category": "auth",
+      "details": "Device: curl-verify",
+      "ipAddress": "127.0.0.1",
+      "id": "aud-80b8784a-b746-4a67-bd67-7320b15c4154",
+      "timestamp": "2026-11-17T12:22:43.588Z"
+    }
+  ],
+  "processedIdempotencyKeys": {
+    "orders:ord-test-1794920170754:create:initial": {
+      "entityId": "ord-test-1794920170754",
+      "processedAt": "2026-11-17T12:56:10.761Z"
+    },
+    "orders:ord-test-1796911350073:create:initial": {
+      "entityId": "ord-test-1796911350073",
+      "processedAt": "2026-12-10T14:02:30.078Z"
+    }
+  }
+}

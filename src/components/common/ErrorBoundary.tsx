@@ -63,25 +63,25 @@ export class ErrorBoundary extends Component<Props, State> {
 
       return (
         <div
-          className="fixed inset-0 z-50 bg-[#231610] text-[#F5EFE6] flex items-center justify-center p-6 select-none font-sans"
+          className="fixed inset-0 z-50 bg-[#F8F5F0] text-[#231610] flex items-center justify-center p-6 select-none font-sans"
           dir="rtl"
         >
-          <div className="bg-[#2D1B13] border border-[#6F4E37] max-w-lg w-full rounded-3xl p-8 shadow-2xl text-center space-y-6 animate-in fade-in zoom-in-95 duration-200">
-            <div className="w-16 h-16 rounded-2xl bg-red-950/80 border border-red-500/40 text-red-400 flex items-center justify-center mx-auto shadow-inner">
+          <div className="bg-white border border-[#E8DFD5] max-w-lg w-full rounded-3xl p-8 shadow-xl text-center space-y-6 animate-in fade-in zoom-in-95 duration-200">
+            <div className="w-16 h-16 rounded-2xl bg-[#FDF2F2] border border-red-200 text-[#8B1E1E] flex items-center justify-center mx-auto">
               <AlertOctagon className="w-9 h-9" />
             </div>
 
             <div className="space-y-2">
-              <h2 className="text-xl font-black text-amber-100">
+              <h2 className="text-xl font-black text-[#231610]">
                 مشويات الباشا | نظام نقطة البيع
               </h2>
-              <p className="text-sm text-amber-200/80">
+              <p className="text-sm text-[#7A6455]">
                 حدث استثناء غير متوقع في الواجهة. بياناتك وفواتيرك محفوظة بأمان.
               </p>
             </div>
 
             {this.state.error && (
-              <div className="bg-black/30 border border-white/10 rounded-xl p-3 text-right max-h-32 overflow-y-auto text-[11px] font-mono text-amber-100/70 select-text" dir="ltr">
+              <div className="bg-[#F8F5F0] border border-[#E8DFD5] rounded-xl p-3 text-right max-h-32 overflow-y-auto text-[11px] font-mono text-[#8B1E1E] select-text" dir="ltr">
                 {this.state.error.toString()}
               </div>
             )}
@@ -90,7 +90,7 @@ export class ErrorBoundary extends Component<Props, State> {
               <button
                 type="button"
                 onClick={this.handleResetToLogin}
-                className="flex-1 py-3 px-4 rounded-xl bg-[#8B1E1E] hover:bg-[#A32222] text-white text-xs font-bold transition-all shadow-md flex items-center justify-center gap-2 cursor-pointer active:scale-98"
+                className="flex-1 py-3 px-4 rounded-xl bg-[#8B1E1E] hover:bg-[#721616] text-white text-xs font-bold transition-all shadow-sm flex items-center justify-center gap-2 cursor-pointer active:scale-98"
               >
                 <LogIn className="w-4 h-4" />
                 <span>العودة لشاشة الدخول</span>
@@ -98,14 +98,14 @@ export class ErrorBoundary extends Component<Props, State> {
               <button
                 type="button"
                 onClick={this.handleReloadApp}
-                className="py-3 px-4 rounded-xl bg-[#3E2723] hover:bg-[#4E342E] text-amber-100 border border-[#6F4E37] text-xs font-bold transition-all flex items-center justify-center gap-2 cursor-pointer active:scale-98"
+                className="py-3 px-4 rounded-xl bg-[#F8F5F0] hover:bg-[#FDF2F2] text-[#231610] border border-[#E8DFD5] text-xs font-bold transition-all flex items-center justify-center gap-2 cursor-pointer active:scale-98"
               >
-                <RotateCcw className="w-4 h-4" />
+                <RotateCcw className="w-4 h-4 text-[#8B1E1E]" />
                 <span>إعادة تحميل النظام</span>
               </button>
             </div>
 
-            <div className="text-[11px] text-[#A68A78] pt-2 border-t border-[#4E342E]/60">
+            <div className="text-[11px] text-[#7A6455] pt-2 border-t border-[#E8DFD5]">
               إصدار الإنتاج التجاري المرخص • حماية متقدمة ضد توقف النظام
             </div>
           </div>

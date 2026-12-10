@@ -45,6 +45,7 @@ import { useToast } from '../../context/ToastContext';
 import { ConfirmModal } from '../common/ConfirmModal';
 import { OrderFilterBar, DatePreset } from './OrderFilterBar';
 import { sharedKitchenPrintQueue } from '../../printing/core/SharedKitchenPrintQueue';
+import { syncQueue } from '../../services/syncQueue';
 import {
   cancelOrderOrItemWithKitchenWorkflow,
   createAndDispatchOrderTickets,
@@ -573,6 +574,35 @@ export const OrdersView: React.FC = () => {
             <span>بانتظار الطابعة</span>
           </span>
         ) : null}
+        {order.syncStatus === 'cloud_confirmed' ? (
+          <span
+            className="inline-flex items-center gap-1 text-[9.5px] text-emerald-800 font-bold bg-emerald-50 px-1.5 py-0.5 rounded border border-emerald-200"
+            title="مؤكد ومتزامن سحابياً"
+          >
+            <CheckCircle2 className="w-2.5 h-2.5 text-emerald-600" />
+            <span>متزامن سحابياً</span>
+          </span>
+        ) : order.syncStatus === 'sync_failed' ? (
+          <button
+            type="button"
+            onClick={() => syncQueue.syncNow()}
+            className="inline-flex items-center gap-1 text-[9.5px] text-red-800 font-bold bg-red-50 px-1.5 py-0.5 rounded border border-red-200 hover:bg-red-100 cursor-pointer"
+            title="فشلت المزامنة - اضغط لإعادة المحاولة"
+          >
+            <RefreshCw className="w-2.5 h-2.5 text-red-600" />
+            <span>فشل المزامنة (إعادة)</span>
+          </button>
+        ) : (
+          <button
+            type="button"
+            onClick={() => syncQueue.syncNow()}
+            className="inline-flex items-center gap-1 text-[9.5px] text-amber-800 font-bold bg-amber-50 px-1.5 py-0.5 rounded border border-amber-200 hover:bg-amber-100 cursor-pointer"
+            title="محفوظ محلياً بانتظار المزامنة (local_pending)"
+          >
+            <Clock className="w-2.5 h-2.5 text-amber-600" />
+            <span>معلق محلياً</span>
+          </button>
+        )}
       </div>
     );
   };

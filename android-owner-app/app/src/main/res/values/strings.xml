@@ -1,0 +1,6 @@
+<resources>
+    <string name="app_name">EL BASHA OWNER</string>
+    <string name="app_subtitle">مشويات الباشا - تطبيق المالك السحابي</string>
+    <string name="fcm_channel_id">elbasha_owner_alerts</string>
+    <string name="fcm_channel_name">تنبيهات مشويات الباشا الحية</string>
+</resources>
